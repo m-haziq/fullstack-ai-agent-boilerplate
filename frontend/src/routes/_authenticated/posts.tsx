@@ -1,11 +1,12 @@
-import { createFileRoute, useNavigate, Link } from '@tanstack/react-router';
+import { createFileRoute, useNavigate, Link, Outlet } from '@tanstack/react-router';
 import { LogOut } from 'lucide-react';
 import { AppShell } from '@/components/common/AppShell';
 import { Button } from '@/components/ui/button';
-import { PostsPage } from '@/generated/posts/PostsPage';
 import { useAuthStore } from '@/store/authStore';
 
-function PostsRoute(): React.ReactElement {
+// Layout route for everything under /posts (list, detail, edit). Child routes
+// render into <Outlet />.
+function PostsLayout(): React.ReactElement {
   const { logout } = useAuthStore();
   const navigate = useNavigate();
   return (
@@ -31,11 +32,11 @@ function PostsRoute(): React.ReactElement {
         </>
       }
     >
-      <PostsPage />
+      <Outlet />
     </AppShell>
   );
 }
 
 export const Route = createFileRoute('/_authenticated/posts')({
-  component: PostsRoute,
+  component: PostsLayout,
 });

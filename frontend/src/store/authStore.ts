@@ -5,6 +5,7 @@ interface User {
   id: number;
   email: string;
   tenantId: string;
+  role: 'admin' | 'member';
 }
 
 interface AuthResponse {

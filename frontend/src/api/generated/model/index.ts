@@ -18,5 +18,6 @@ export * from './post';
 export * from './unauthorizedResponse';
 export * from './updatePostInput';
 export * from './user';
+export * from './userRole';
 export * from './validationError';
 export * from './validationErrorIssuesItem';

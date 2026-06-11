@@ -20,6 +20,19 @@ async function getPosts(req: Request, res: Response): Promise<any> {
   }
 }
 
+async function getPost(req: Request, res: Response): Promise<any> {
+  try {
+    if (!req.user) return res.status(401).json({ message: 'Unauthorized' });
+    const id = Number(req.params.id);
+    const post = await Post.findOne(id, req.user.id, req.user.tenantId);
+    if (!post) return res.status(404).json({ message: 'Post not found' });
+    return res.status(200).json(post);
+  } catch (error) {
+    console.error('Error fetching post:', error);
+    return res.status(500).json({ message: 'Internal server error' });
+  }
+}
+
 async function createPost(req: Request, res: Response): Promise<any> {
   try {
     if (!req.user) return res.status(401).json({ message: 'Unauthorized' });
@@ -64,4 +77,4 @@ async function deletePost(req: Request, res: Response): Promise<any> {
   }
 }
 
-export default { getPosts, createPost, updatePost, deletePost };
+export default { getPosts, getPost, createPost, updatePost, deletePost };

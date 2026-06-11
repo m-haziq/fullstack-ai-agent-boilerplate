@@ -13,7 +13,9 @@
     "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck",
     "build": "npm --prefix backend run build && npm --prefix frontend run build",
     "validate": "npm run check:openapi && npm run api:generate && npm run db:validate && npm run db:generate && npm --prefix backend run typecheck && npm --prefix frontend run typecheck && npm --prefix frontend run build",
+    "validate:release": "npm run validate && npm --prefix backend run build",
     "test:unit": "npm --prefix frontend run test:unit",
+    "test:security": "npm --prefix backend run test:security",
     "test:e2e": "npm --prefix frontend run test:e2e"
   }
 }

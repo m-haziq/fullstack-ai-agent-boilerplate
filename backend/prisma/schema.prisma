@@ -18,6 +18,8 @@ model User {
   email     String   @unique
   password  String
   tenantId  String   @default("default") @map("tenant_id")
+  // Minimal RBAC: "admin" | "member" (server-controlled; see api/auth.ts).
+  role      String   @default("member")
   posts     Post[]
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")

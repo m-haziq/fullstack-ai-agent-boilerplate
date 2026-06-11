@@ -6,9 +6,11 @@
 
  * OpenAPI spec version: 1.0.0
  */
+import type { UserRole } from './userRole';
 
 export interface User {
   id: number;
   email: string;
   tenantId: string;
+  role: UserRole;
 }

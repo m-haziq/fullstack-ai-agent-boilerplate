@@ -15,6 +15,9 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedPostsRouteImport } from './routes/_authenticated/posts'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedPostsIndexRouteImport } from './routes/_authenticated/posts/index'
+import { Route as AuthenticatedPostsIdIndexRouteImport } from './routes/_authenticated/posts/$id/index'
+import { Route as AuthenticatedPostsIdEditRouteImport } from './routes/_authenticated/posts/$id/edit'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -45,20 +48,42 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedPostsIndexRoute = AuthenticatedPostsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedPostsRoute,
+} as any)
+const AuthenticatedPostsIdIndexRoute =
+  AuthenticatedPostsIdIndexRouteImport.update({
+    id: '/$id/',
+    path: '/$id/',
+    getParentRoute: () => AuthenticatedPostsRoute,
+  } as any)
+const AuthenticatedPostsIdEditRoute =
+  AuthenticatedPostsIdEditRouteImport.update({
+    id: '/$id/edit',
+    path: '/$id/edit',
+    getParentRoute: () => AuthenticatedPostsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/posts': typeof AuthenticatedPostsRoute
+  '/posts': typeof AuthenticatedPostsRouteWithChildren
+  '/posts/': typeof AuthenticatedPostsIndexRoute
+  '/posts/$id/edit': typeof AuthenticatedPostsIdEditRoute
+  '/posts/$id/': typeof AuthenticatedPostsIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/posts': typeof AuthenticatedPostsRoute
+  '/posts': typeof AuthenticatedPostsIndexRoute
+  '/posts/$id/edit': typeof AuthenticatedPostsIdEditRoute
+  '/posts/$id': typeof AuthenticatedPostsIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -67,13 +92,31 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
-  '/_authenticated/posts': typeof AuthenticatedPostsRoute
+  '/_authenticated/posts': typeof AuthenticatedPostsRouteWithChildren
+  '/_authenticated/posts/': typeof AuthenticatedPostsIndexRoute
+  '/_authenticated/posts/$id/edit': typeof AuthenticatedPostsIdEditRoute
+  '/_authenticated/posts/$id/': typeof AuthenticatedPostsIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/signup' | '/dashboard' | '/posts'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/signup'
+    | '/dashboard'
+    | '/posts'
+    | '/posts/'
+    | '/posts/$id/edit'
+    | '/posts/$id/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/signup' | '/dashboard' | '/posts'
+  to:
+    | '/'
+    | '/login'
+    | '/signup'
+    | '/dashboard'
+    | '/posts'
+    | '/posts/$id/edit'
+    | '/posts/$id'
   id:
     | '__root__'
     | '/'
@@ -82,6 +125,9 @@ export interface FileRouteTypes {
     | '/signup'
     | '/_authenticated/dashboard'
     | '/_authenticated/posts'
+    | '/_authenticated/posts/'
+    | '/_authenticated/posts/$id/edit'
+    | '/_authenticated/posts/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -135,17 +181,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/posts/': {
+      id: '/_authenticated/posts/'
+      path: '/'
+      fullPath: '/posts/'
+      preLoaderRoute: typeof AuthenticatedPostsIndexRouteImport
+      parentRoute: typeof AuthenticatedPostsRoute
+    }
+    '/_authenticated/posts/$id/': {
+      id: '/_authenticated/posts/$id/'
+      path: '/$id'
+      fullPath: '/posts/$id/'
+      preLoaderRoute: typeof AuthenticatedPostsIdIndexRouteImport
+      parentRoute: typeof AuthenticatedPostsRoute
+    }
+    '/_authenticated/posts/$id/edit': {
+      id: '/_authenticated/posts/$id/edit'
+      path: '/$id/edit'
+      fullPath: '/posts/$id/edit'
+      preLoaderRoute: typeof AuthenticatedPostsIdEditRouteImport
+      parentRoute: typeof AuthenticatedPostsRoute
+    }
   }
 }
 
+interface AuthenticatedPostsRouteChildren {
+  AuthenticatedPostsIndexRoute: typeof AuthenticatedPostsIndexRoute
+  AuthenticatedPostsIdEditRoute: typeof AuthenticatedPostsIdEditRoute
+  AuthenticatedPostsIdIndexRoute: typeof AuthenticatedPostsIdIndexRoute
+}
+
+const AuthenticatedPostsRouteChildren: AuthenticatedPostsRouteChildren = {
+  AuthenticatedPostsIndexRoute: AuthenticatedPostsIndexRoute,
+  AuthenticatedPostsIdEditRoute: AuthenticatedPostsIdEditRoute,
+  AuthenticatedPostsIdIndexRoute: AuthenticatedPostsIdIndexRoute,
+}
+
+const AuthenticatedPostsRouteWithChildren =
+  AuthenticatedPostsRoute._addFileChildren(AuthenticatedPostsRouteChildren)
+
 interface AuthenticatedRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
-  AuthenticatedPostsRoute: typeof AuthenticatedPostsRoute
+  AuthenticatedPostsRoute: typeof AuthenticatedPostsRouteWithChildren
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
-  AuthenticatedPostsRoute: AuthenticatedPostsRoute,
+  AuthenticatedPostsRoute: AuthenticatedPostsRouteWithChildren,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

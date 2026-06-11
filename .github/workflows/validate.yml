@@ -1,0 +1,51 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      JWT_SECRET_KEY: ci_test_secret
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm run install:all
+
+      - name: Write backend env
+        run: printf 'DATABASE_URL=%s\nJWT_SECRET_KEY=%s\nPORT=3000\n' "$DATABASE_URL" "$JWT_SECRET_KEY" > backend/.env
+
+      - name: Validate (contract → generate → typecheck → build)
+        run: npm run validate
+
+      - name: Apply database migrations
+        run: npm --prefix backend run db:migrate
+
+      - name: Security tests
+        run: npm run test:security

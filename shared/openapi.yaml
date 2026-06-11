@@ -96,6 +96,23 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
   /api/posts/{id}:
+    get:
+      tags: [posts]
+      operationId: getPost
+      summary: Get a post owned by the authenticated user
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      responses:
+        '200':
+          description: Post
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
     put:
       tags: [posts]
       operationId: updatePost
@@ -184,7 +201,7 @@ components:
           minLength: 6
     User:
       type: object
-      required: [id, email, tenantId]
+      required: [id, email, tenantId, role]
       properties:
         id:
           type: integer
@@ -194,6 +211,9 @@ components:
           format: email
         tenantId:
           type: string
+        role:
+          type: string
+          enum: [admin, member]
     AuthResponse:
       type: object
       required: [user, token]

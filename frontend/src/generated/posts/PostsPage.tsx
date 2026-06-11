@@ -8,7 +8,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { Trash2, Plus } from 'lucide-react';
+import { Link } from '@tanstack/react-router';
+import { Trash2, Plus, Eye } from 'lucide-react';
 import {
   useListPosts,
   useCreatePost,
@@ -67,15 +68,29 @@ export const PostsPage = (): FunctionComponent => {
   };
 
   const columns: Array<DataTableColumn<Post>> = [
-    { header: 'Title', cell: (p) => <span className="font-medium">{p.title}</span> },
+    {
+      header: 'Title',
+      cell: (p) => (
+        <Link to="/posts/$id" params={{ id: String(p.id) }} className="font-medium hover:underline">
+          {p.title}
+        </Link>
+      ),
+    },
     { header: 'Content', cell: (p) => <span className="text-muted-foreground">{p.content ?? '—'}</span> },
     {
       header: '',
-      className: 'w-12 text-right',
+      className: 'w-24 text-right',
       cell: (p) => (
-        <Button variant="ghost" size="icon" aria-label="Delete" onClick={() => setPendingDelete(p)}>
-          <Trash2 className="text-destructive" />
-        </Button>
+        <div className="flex justify-end gap-1">
+          <Button variant="ghost" size="icon" aria-label="View" asChild>
+            <Link to="/posts/$id" params={{ id: String(p.id) }}>
+              <Eye />
+            </Link>
+          </Button>
+          <Button variant="ghost" size="icon" aria-label="Delete" onClick={() => setPendingDelete(p)}>
+            <Trash2 className="text-destructive" />
+          </Button>
+        </div>
       ),
     },
   ];

@@ -24,7 +24,12 @@ npm run db:generate      # regenerate Prisma client
 npm run db:migrate:dev   # create + apply a migration (dev)
 npm run db:migrate       # apply migrations (prod/CI)
 npm run db:studio        # Prisma Studio
+npm run test:security    # security baseline (Vitest + Supertest; needs a running DB)
 ```
+
+`test:security` boots the app via `createApp()` (no listener) and drives it with
+Supertest. It needs a reachable `DATABASE_URL` with migrations applied
+(`npm run db:migrate` first); CI provides a PostgreSQL service container.
 
 ## Environment (`backend/.env`)
 
@@ -41,22 +46,29 @@ PORT=3000
 
 ```
 backend/src/
-├── index.ts            ← Express app: middleware, route registration, error handler
-├── middleware.ts       ← jwtCheck: Bearer token → req.user (no DB call)
+├── index.ts            ← createApp(): middleware, route registration, error handler.
+│                          Exports the app (testable); listens only when run directly.
+├── middleware.ts       ← jwtCheck: Bearer token → req.user { id,email,tenantId,role } (no DB call)
 ├── lib/
 │   ├── prisma.ts       ← Prisma singleton (import from here always)
-│   └── validate.ts     ← zod request-validation middleware factory
+│   ├── validate.ts     ← zod request-validation middleware factory
+│   ├── accessPolicy.ts ← scopeWhere(scope, ctx): owner|tenant|public → Prisma where
+│   └── authorize.ts    ← requireRoles(...roles): minimal RBAC middleware (admin|member)
 ├── config/index.ts     ← all env vars (the only place process.env is read)
 ├── routes/auth.ts      ← STABLE: POST /api/auth/login, /signup
 ├── api/auth.ts         ← STABLE: login, signup handlers
 ├── models/user.ts      ← STABLE: user queries
 ├── generated/          ← GENERATED CRUD (do not hand-edit)
+│   ├── registerRoutes.ts ← registry: wires every resource router into the app
 │   ├── routes/         ← URL → handler mapping + jwtCheck + validate()
-│   ├── api/            ← handlers (auth check, tenant/owner scoping, status codes)
-│   ├── models/         ← Prisma wrappers, scoped by userId + tenantId
+│   ├── api/            ← handlers (auth check, scoping, status codes)
+│   ├── models/         ← Prisma wrappers, scoped via accessPolicy (Post = owner)
 │   └── validators/     ← zod schemas (body/params/query)
 └── custom/             ← CUSTOM logic (edit here)
 ```
+
+The stable entry point never imports individual resource routers — the generated
+`registerRoutes.ts` does. The compiler overwrites only that file when resources change.
 
 ## Security baseline (enforced by the generated pattern)
 
@@ -70,9 +82,15 @@ resource MUST follow it:
 - **No existence leakage:** records the caller cannot access return `404`, never `403`/`200`.
 - **Validation:** `validate({...})` enforces zod schemas; malformed input → `400`
   with `{ "message": "Validation failed", "issues": [...] }`. Malformed numeric ids → `400`.
-- **Tenant identity is server-controlled.** Signup ignores any `x-tenant-id` header and
-  assigns the server-owned `'default'` tenant. Multi-org onboarding must use a
-  **signed invitation token**, never a raw client header.
+- **Access scope:** the model builds its Prisma `where` via `scopeWhere(SCOPE, ctx)`
+  from `lib/accessPolicy.ts` — `owner` (userId + tenantId), `tenant` (tenantId), or
+  `public`. Post is `owner`. The AppContract compiler picks the scope per resource.
+- **Roles (RBAC):** `req.user.role` is `admin` | `member`. Restrict a route by composing
+  `requireRoles('admin')` from `lib/authorize.ts` AFTER `jwtCheck`.
+- **Tenant + role are server-controlled.** Signup ignores any `x-tenant-id` header,
+  assigns the server-owned `'default'` tenant, and forces `role: 'member'`. Multi-org
+  onboarding must use a **signed invitation token**, never a raw client header. Never
+  derive an elevated role from client input.
 
 ```ts
 // generated/models/post.ts — scoped update returns null when nothing matched
@@ -112,6 +130,7 @@ values, and returns the consistent error shape on failure.
 | POST   | /api/auth/signup | —    | server-controlled tenant                 |
 | POST   | /api/auth/login  | —    | returns `{ user, token }`                |
 | GET    | /api/posts       | JWT  | owner+tenant scoped list                 |
+| GET    | /api/posts/:id   | JWT  | scoped; 404 if not owned                  |
 | POST   | /api/posts       | JWT  | validated body                           |
 | PUT    | /api/posts/:id   | JWT  | scoped; 404 if not owned                  |
 | DELETE | /api/posts/:id   | JWT  | scoped; 404 if not owned                  |
