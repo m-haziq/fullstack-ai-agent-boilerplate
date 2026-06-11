@@ -76,15 +76,15 @@ The `Post` resource under `generated/` is the **golden reference**. Every genera
 resource MUST follow it:
 
 - **Auth:** reject unauthenticated calls with `401`.
-- **Tenant + ownership scoping:** every read/update/delete filters by **both**
-  `req.user.id` and `req.user.tenantId`. Updates/deletes use Prisma
-  `updateMany`/`deleteMany` with the compound filter and check `count`.
+- **Access scope (the scoping rule):** every read/update/delete filters by the
+  resource's scope, built via `scopeWhere(SCOPE, ctx)` from `lib/accessPolicy.ts` —
+  `owner` (userId + tenantId), `tenant` (tenantId), or `public` (none). Post is
+  `owner`, so it filters by **both** `req.user.id` and `req.user.tenantId`. The
+  AppContract compiler picks the scope per resource. Updates/deletes use Prisma
+  `updateMany`/`deleteMany` with the scoped filter and check `count`.
 - **No existence leakage:** records the caller cannot access return `404`, never `403`/`200`.
 - **Validation:** `validate({...})` enforces zod schemas; malformed input → `400`
   with `{ "message": "Validation failed", "issues": [...] }`. Malformed numeric ids → `400`.
-- **Access scope:** the model builds its Prisma `where` via `scopeWhere(SCOPE, ctx)`
-  from `lib/accessPolicy.ts` — `owner` (userId + tenantId), `tenant` (tenantId), or
-  `public`. Post is `owner`. The AppContract compiler picks the scope per resource.
 - **Roles (RBAC):** `req.user.role` is `admin` | `member`. Restrict a route by composing
   `requireRoles('admin')` from `lib/authorize.ts` AFTER `jwtCheck`.
 - **Tenant + role are server-controlled.** Signup ignores any `x-tenant-id` header,
@@ -119,8 +119,10 @@ values, and returns the consistent error shape on failure.
 - **Standard CRUD for a new resource** → comes from the runner into `generated/**`.
   Do not hand-write it.
 - **Custom logic** (workflows, aggregates, integrations) → `src/custom/**`. Reuse
-  `lib/prisma`, `lib/validate`, and `middleware.jwtCheck`; always scope by
-  `req.user.id` / `req.user.tenantId`. Register routers in `src/index.ts`.
+  `lib/prisma`, `lib/validate`, `lib/accessPolicy`, and `middleware.jwtCheck`; scope
+  queries with `scopeWhere(...)` (default to `owner` unless the data is meant to be
+  tenant-wide or public). Register custom routers in `createApp()` (`src/index.ts`);
+  generated resource routers are wired through `generated/registerRoutes.ts`.
 
 ## API endpoints
 
