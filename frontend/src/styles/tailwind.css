@@ -8,6 +8,10 @@
    ============================================================ */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
+/* Design presets (data-theme="…"). See presets.css / src/lib/theme.ts.
+   Imported last so preset rules layer cleanly over the base :root below. */
+@import "./presets.css";
+
 @custom-variant dark (&:is(.dark *));
 
 /* ============================================================

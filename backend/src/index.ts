@@ -1,7 +1,7 @@
 import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import authRoutes from './routes/auth';
-import postRoutes from './routes/post';
+import postRoutes from './generated/routes/post';
 import config from '../config';
 
 const app = express();

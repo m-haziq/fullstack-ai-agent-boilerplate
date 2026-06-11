@@ -1,5 +1,6 @@
 # src/common
 
-The common directory (also called lib) contains files common to the entire application.
+App-wide shared helpers.
 
-Currently, the directory contains a `types.ts` file with 2 exported types. One for function components and another for heroicons.
+- `types.ts` — shared TypeScript types (e.g. `FunctionComponent`).
+- `utils.ts` — small environment helpers (e.g. `isProduction`).

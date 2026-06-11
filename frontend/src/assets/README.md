@@ -13,4 +13,3 @@ Example:
   - src/assets/images/png
 - src/assets/icons
 - src/assets/fonts
-- src/assets/locales
