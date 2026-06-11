@@ -1,13 +1,9 @@
 # src/components
 
-The components directory should contain components that may be used across the application.
+Reusable components shared across the app.
 
-As a general rule, each component should be placed in its own directory with an accompanying story, unit test, and index file (to handle exports).
+- `ui/` — shadcn-style primitives (Button, Input, Card, Table, Dialog, …). Your code.
+- `common/` — higher-level building blocks (PageHeader, AppShell, SidebarLayout,
+  EmptyState/LoadingState/ErrorState, ConfirmDialog, DataTableShell, FormShell).
 
-Example:
-
-- src/components/ui/Example/
-  - Example.tsx
-  - Example.stories.tsx
-  - Example.test.tsx
-  - index.ts
+Generated standard pages live in `src/generated/**`; bespoke screens in `src/custom/**`.

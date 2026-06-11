@@ -4,6 +4,9 @@ import jwt from 'jsonwebtoken';
 import config from '../../config';
 import User from '../models/user';
 
+// Server-controlled tenant for the single-tenant base starter.
+const DEFAULT_TENANT_ID = 'default';
+
 async function login(req: Request, res: Response): Promise<any> {
   const { email, password } = req.body;
 
@@ -41,9 +44,15 @@ async function signup(req: Request, res: Response): Promise<any> {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // tenantId: in the MVP generator, override this with the project's tenant identifier.
-    // Default: 'default' for single-tenant use. Extend by reading from req.headers['x-tenant-id'].
-    const tenantId = (req.headers['x-tenant-id'] as string) ?? 'default';
+    // SECURITY: tenantId is server-controlled. We NEVER read it from a request
+    // header on a public/unauthenticated endpoint — trusting `x-tenant-id` here
+    // would let any signup join (and read/write) an arbitrary tenant.
+    //
+    // The base starter is single-tenant: every signup lands in the server-owned
+    // 'default' tenant. To onboard users into an existing organization later,
+    // issue a SIGNED INVITATION TOKEN (carrying the tenantId) and derive the
+    // tenant from the verified token — never from a raw client header.
+    const tenantId = DEFAULT_TENANT_ID;
 
     const user = await User.createUser({ email, password: hashedPassword, tenantId });
 

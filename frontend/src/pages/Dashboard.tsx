@@ -1,4 +1,4 @@
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, Link } from '@tanstack/react-router';
 import { LogOut } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/button';
@@ -35,6 +35,9 @@ export const Dashboard = (): FunctionComponent => {
           <p className="text-muted-foreground mt-1">
             You are authenticated. Start building your app here.
           </p>
+          <Button asChild className="mt-4">
+            <Link to="/posts">View the Posts example →</Link>
+          </Button>
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">

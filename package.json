@@ -1,0 +1,19 @@
+{
+  "name": "fullstack-ai-agent-boilerplate",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Lean, contract-first fullstack starter for an AI web-app generator.",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "check:openapi": "node -e \"require('fs').accessSync('shared/openapi.yaml'); console.log('shared/openapi.yaml present')\"",
+    "api:generate": "npm --prefix frontend run api:generate",
+    "db:validate": "npm --prefix backend run db:validate",
+    "db:generate": "npm --prefix backend run db:generate",
+    "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "validate": "npm run check:openapi && npm run api:generate && npm run db:validate && npm run db:generate && npm --prefix backend run typecheck && npm --prefix frontend run typecheck && npm --prefix frontend run build",
+    "test:unit": "npm --prefix frontend run test:unit",
+    "test:e2e": "npm --prefix frontend run test:e2e"
+  }
+}
