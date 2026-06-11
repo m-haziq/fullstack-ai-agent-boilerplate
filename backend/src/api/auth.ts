@@ -21,7 +21,11 @@ async function login(req: Request, res: Response): Promise<any> {
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) return res.status(401).json({ message: 'Invalid credentials' });
 
-    const token = jwt.sign({ id: user.id, email: user.email, tenantId: user.tenantId }, config.jwtSecret, { expiresIn: '1h' });
+    const token = jwt.sign(
+      { id: user.id, email: user.email, tenantId: user.tenantId, role: user.role },
+      config.jwtSecret,
+      { expiresIn: '1h' },
+    );
 
     const { password: _password, ...safeUser } = user;
     return res.json({ user: safeUser, token });
@@ -54,9 +58,15 @@ async function signup(req: Request, res: Response): Promise<any> {
     // tenant from the verified token — never from a raw client header.
     const tenantId = DEFAULT_TENANT_ID;
 
-    const user = await User.createUser({ email, password: hashedPassword, tenantId });
+    // SECURITY: role is server-controlled too — a public signup is always a
+    // 'member'. Never derive 'admin' (or any elevated role) from client input.
+    const user = await User.createUser({ email, password: hashedPassword, tenantId, role: 'member' });
 
-    const token = jwt.sign({ id: user.id, email: user.email, tenantId: user.tenantId }, config.jwtSecret, { expiresIn: '1h' });
+    const token = jwt.sign(
+      { id: user.id, email: user.email, tenantId: user.tenantId, role: user.role },
+      config.jwtSecret,
+      { expiresIn: '1h' },
+    );
 
     const { password: _password, ...safeUser } = user;
     return res.json({ user: safeUser, token });

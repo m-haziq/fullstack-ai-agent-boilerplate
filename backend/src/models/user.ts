@@ -1,6 +1,12 @@
 import { prisma } from '../lib/prisma';
+import type { UserRole } from '../lib/authorize';
 
-async function createUser(data: { email: string; password: string; tenantId: string }) {
+async function createUser(data: {
+  email: string;
+  password: string;
+  tenantId: string;
+  role?: UserRole;
+}) {
   return prisma.user.create({ data });
 }
 

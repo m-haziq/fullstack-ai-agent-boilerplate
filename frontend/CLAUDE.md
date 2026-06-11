@@ -49,7 +49,10 @@ src/
 │   ├── customFetch.ts          ← Orval mutator: base URL + JWT + ApiError handling
 │   └── generated/              ← GENERATED Orval hooks + models (do not hand-edit)
 ├── generated/                  ← GENERATED standard pages (do not hand-edit)
-│   └── posts/PostsPage.tsx     ← golden reference: list/create/delete via generated hooks
+│   └── posts/                  ← golden reference, all via generated hooks:
+│       ├── PostsPage.tsx       ←   list + create + delete
+│       ├── PostDetailPage.tsx  ←   detail (useGetPost + delete)
+│       └── PostEditPage.tsx    ←   edit (useGetPost + update)
 ├── custom/                     ← CUSTOM UI/workflows (edit here)
 ├── components/
 │   ├── ui/                     ← shadcn primitives (your code — edit freely)
@@ -73,12 +76,13 @@ src/
 
 ```tsx
 import {
-  useListPosts, useCreatePost, useUpdatePost, useDeletePost,
-  getListPostsQueryKey,
+  useListPosts, useGetPost, useCreatePost, useUpdatePost, useDeletePost,
+  getListPostsQueryKey, getGetPostQueryKey,
 } from '@/api/generated/posts/posts';
 import { useQueryClient } from '@tanstack/react-query';
 
 const { data: posts, isLoading, error, refetch } = useListPosts();
+const { data: post } = useGetPost(id);          // detail
 const createPost = useCreatePost();
 const queryClient = useQueryClient();
 
@@ -87,9 +91,11 @@ await queryClient.invalidateQueries({ queryKey: getListPostsQueryKey() });
 // updates: mutateAsync({ id, data })   deletes: mutateAsync({ id })
 ```
 
-Every request flows through `src/api/customFetch.ts`, which prefixes
-`VITE_API_URL`, injects the JWT from localStorage, and throws `ApiError`
-(`.status`, `.message`) on non-2xx. **Mirror `PostsPage.tsx`** for new resource screens.
+Every request flows through `src/api/customFetch.ts`, which prefixes `VITE_API_URL`,
+injects the JWT from localStorage, serialises JSON bodies (but passes `FormData` through
+untouched for uploads), appends array query params one entry at a time, and throws
+`ApiError` (`.status`, `.message`) on non-2xx. **Mirror the `generated/posts/` pages**
+for new resource screens.
 
 > `lib/apiClient.ts` is kept ONLY for auth (login/signup) and legacy stable calls.
 > For resource APIs, generated Orval hooks are the standard path.
@@ -157,7 +163,7 @@ import a page/component, no business logic.
 
 ```ts
 const { user, login, signup, logout, isAuthenticated } = useAuthStore();
-// user: { id: number; email: string; tenantId: string }
+// user: { id: number; email: string; tenantId: string; role: 'admin' | 'member' }
 ```
 
 ## Key conventions

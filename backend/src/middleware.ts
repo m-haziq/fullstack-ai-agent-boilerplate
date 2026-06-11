@@ -1,11 +1,13 @@
 import jwt from 'jsonwebtoken';
 import { Request, Response, NextFunction } from 'express';
 import config from '../config';
+import type { UserRole } from './lib/authorize';
 
 interface JwtPayload {
   id: number;
   email: string;
   tenantId: string;
+  role: UserRole;
 }
 
 declare global {
@@ -28,7 +30,12 @@ async function jwtCheck(req: Request, res: Response, next: NextFunction): Promis
 
   try {
     const decoded = jwt.verify(token, config.jwtSecret) as JwtPayload;
-    req.user = { id: decoded.id, email: decoded.email, tenantId: decoded.tenantId };
+    req.user = {
+      id: decoded.id,
+      email: decoded.email,
+      tenantId: decoded.tenantId,
+      role: decoded.role,
+    };
     next();
   } catch {
     return res.status(403).json({ message: 'Invalid or expired token' });

@@ -61,13 +61,17 @@ fullstack-ai-agent-boilerplate/
 │   ├── CLAUDE.md                   ← backend agent guide
 │   ├── prisma/schema.prisma        ← GENERATED schema (do not hand-edit)
 │   └── src/
-│       ├── index.ts                ← Express entry
-│       ├── middleware.ts           ← jwtCheck
+│       ├── index.ts                ← Express entry (createApp; testable)
+│       ├── middleware.ts           ← jwtCheck → req.user { id,email,tenantId,role }
 │       ├── lib/{prisma,validate}.ts
+│       ├── lib/accessPolicy.ts     ← owner|tenant|public scope → Prisma where
+│       ├── lib/authorize.ts        ← requireRoles() RBAC middleware (admin|member)
 │       ├── routes/auth.ts          ← stable auth (NOT generated)
 │       ├── api/auth.ts             ← stable auth (NOT generated)
 │       ├── models/user.ts          ← stable auth (NOT generated)
-│       ├── generated/              ← GENERATED CRUD (routes/api/models/validators)
+│       ├── generated/
+│       │   ├── registerRoutes.ts   ← GENERATED registry (wires resource routers)
+│       │   └── …                   ← GENERATED CRUD (routes/api/models/validators)
 │       └── custom/                 ← CUSTOM business logic (edit here)
 └── frontend/
     ├── CLAUDE.md                   ← frontend agent guide
@@ -123,10 +127,13 @@ npm run test:e2e       # Playwright (NOT part of validate)
 ## Auth flow (stable foundation — not generated)
 
 1. `signup`/`login` → `useAuthStore().login/signup` → `POST /api/auth/*`.
-2. Server signs JWT `{ id, email, tenantId }`, returns `{ user, token }` (password stripped).
+2. Server signs JWT `{ id, email, tenantId, role }`, returns `{ user, token }` (password stripped).
 3. Token saved to `localStorage.auth_token`; `customFetch` injects `Authorization: Bearer`.
 4. `jwtCheck` decodes the token → `req.user` (no DB call).
 5. `routes/_authenticated.tsx` guards protected routes.
+
+`role` (`admin` | `member`) is server-controlled — a public signup is always a
+`member`. Gate generated routes with `requireRoles(...)` from `lib/authorize.ts`.
 
 ## Multi-tenant security
 
@@ -134,8 +141,10 @@ npm run test:e2e       # Playwright (NOT part of validate)
   `'default'` tenant and embedded in the JWT.
 - **Never** trust an `x-tenant-id` (or any tenant/owner id) from the client.
   Onboarding into an existing org must use a **signed invitation token**.
-- Every generated query is scoped by **both** `req.user.id` and `req.user.tenantId`.
-  Inaccessible records return `404` (existence is never leaked).
+- Each generated resource has an **access scope** (`lib/accessPolicy.ts`): `owner`
+  (userId + tenantId), `tenant` (tenantId), or `public`. The AppContract compiler picks
+  the scope per resource; Post is `owner`. Inaccessible records return `404` (existence
+  is never leaked).
 
 See `backend/CLAUDE.md` and `frontend/CLAUDE.md` for layer-specific guidance, and
 the `Post` resource for the golden generated pattern.

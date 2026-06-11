@@ -10,6 +10,7 @@ import { createPostBody, updatePostBody, postIdParams } from '../validators/post
 const router = Router();
 
 router.get('/', middleware.jwtCheck, postApi.getPosts);
+router.get('/:id', middleware.jwtCheck, validate({ params: postIdParams }), postApi.getPost);
 router.post('/', middleware.jwtCheck, validate({ body: createPostBody }), postApi.createPost);
 router.put(
   '/:id',
