@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { AuthLayout } from '@/components/marketing/AuthLayout';
 import type { FunctionComponent } from '@/common/types';
 
 const signupSchema = z
@@ -45,8 +46,8 @@ export const Signup = (): FunctionComponent => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
-      <Card className="w-full max-w-md">
+    <AuthLayout>
+      <Card className="w-full max-w-md border-border/60 bg-card/85 shadow-xl backdrop-blur-md">
         <CardHeader>
           <CardTitle className="text-2xl">Create an account</CardTitle>
           <CardDescription>Get started by creating your free account</CardDescription>
@@ -110,6 +111,6 @@ export const Signup = (): FunctionComponent => {
           </CardFooter>
         </form>
       </Card>
-    </div>
+    </AuthLayout>
   );
 };

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { AuthLayout } from '@/components/marketing/AuthLayout';
 import type { FunctionComponent } from '@/common/types';
 
 const loginSchema = z.object({
@@ -39,8 +40,8 @@ export const Login = (): FunctionComponent => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
-      <Card className="w-full max-w-md">
+    <AuthLayout>
+      <Card className="w-full max-w-md border-border/60 bg-card/85 shadow-xl backdrop-blur-md">
         <CardHeader>
           <CardTitle className="text-2xl">Sign in</CardTitle>
           <CardDescription>Enter your credentials to access your account</CardDescription>
@@ -91,6 +92,6 @@ export const Login = (): FunctionComponent => {
           </CardFooter>
         </form>
       </Card>
-    </div>
+    </AuthLayout>
   );
 };
