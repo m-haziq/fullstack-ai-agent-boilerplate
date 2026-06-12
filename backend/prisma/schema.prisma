@@ -20,6 +20,12 @@ model User {
   tenantId  String   @default("default") @map("tenant_id")
   // Minimal RBAC: "admin" | "member" (server-controlled; see api/auth.ts).
   role      String   @default("member")
+  // Common user-management columns. Generated apps frequently need a display
+  // name and an account status (e.g. active/pending/rejected approval flows);
+  // providing them on the stable model avoids generated code referencing
+  // columns that don't exist.
+  name      String?
+  status    String   @default("active")
   posts     Post[]
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
